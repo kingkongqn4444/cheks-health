@@ -7,19 +7,27 @@ import { RedisModule } from './config/redis.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { HealthMetricsModule } from './modules/health-metrics/health-metrics.module';
+import { FamilyModule } from './modules/family/family.module';
+import { ServicePackagesModule } from './modules/service-packages/service-packages.module';
+import { AddressesModule } from './modules/addresses/addresses.module';
+import { BookingModule } from './modules/booking/booking.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     ThrottlerModule.forRoot([
-      { name: 'short', ttl: 1000, limit: 3 },   // 3 req/sec (auth brute-force protection)
-      { name: 'medium', ttl: 60000, limit: 100 }, // 100 req/min
+      { name: 'short', ttl: 1000, limit: 3 },
+      { name: 'medium', ttl: 60000, limit: 100 },
     ]),
     PrismaModule,
     RedisModule,
     AuthModule,
     UsersModule,
     HealthMetricsModule,
+    FamilyModule,
+    ServicePackagesModule,
+    AddressesModule,
+    BookingModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

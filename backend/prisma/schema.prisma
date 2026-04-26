@@ -41,7 +41,11 @@ model User {
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
 
-  healthMetrics HealthMetric[]
+  healthMetrics    HealthMetric[]
+  familyMembers    FamilyMember[]
+  addresses        Address[]
+  bookingsAsUser   Booking[]        @relation("UserBookings")
+  bookingsAsTech   Booking[]        @relation("TechnicianBookings")
 
   @@map("users")
 }
@@ -78,7 +82,148 @@ model HealthMetric {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  familyMemberId String?          @map("family_member_id") @db.Uuid
+  familyMember   FamilyMember?    @relation(fields: [familyMemberId], references: [id])
+
   @@id([id, measuredAt])
   @@index([userId, metricType, measuredAt(sort: Desc)])
+  @@index([familyMemberId, metricType, measuredAt(sort: Desc)])
   @@map("health_metrics")
+}
+
+// --- Phase 2: Family Members ---
+
+model FamilyMember {
+  id                String    @id @default(uuid()) @db.Uuid
+  ownerId           String    @map("owner_id") @db.Uuid
+  fullName          String    @map("full_name") @db.VarChar(100)
+  relationship      String?   @db.VarChar(30)
+  dateOfBirth       DateTime? @map("date_of_birth") @db.Date
+  gender            Gender?
+  heightCm          Decimal?  @map("height_cm") @db.Decimal(5, 1)
+  weightKg          Decimal?  @map("weight_kg") @db.Decimal(5, 1)
+  medicalConditions String[]  @default([]) @map("medical_conditions")
+  allergies         String[]  @default([])
+  medications       String[]  @default([])
+  avatarUrl         String?   @map("avatar_url")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  owner          User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  healthMetrics  HealthMetric[]
+  bookings       Booking[]
+
+  @@index([ownerId])
+  @@map("family_members")
+}
+
+// --- Phase 2: Service Packages ---
+
+model ServicePackage {
+  id              String   @id @default(uuid()) @db.Uuid
+  nameVi          String   @map("name_vi") @db.VarChar(100)
+  descriptionVi   String?  @map("description_vi")
+  category        String?  @db.VarChar(30)
+  price           Decimal  @db.Decimal(12, 0)
+  durationMinutes Int      @default(30) @map("duration_minutes")
+  isActive        Boolean  @default(true) @map("is_active")
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  tests    PackageTest[]
+  bookings Booking[]
+
+  @@map("service_packages")
+}
+
+model PackageTest {
+  id             String  @id @default(uuid()) @db.Uuid
+  packageId      String  @map("package_id") @db.Uuid
+  testNameVi     String  @map("test_name_vi") @db.VarChar(100)
+  descriptionVi  String? @map("description_vi")
+  sortOrder      Int     @default(0) @map("sort_order")
+
+  package ServicePackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([packageId])
+  @@map("package_tests")
+}
+
+// --- Phase 2: Addresses ---
+
+model Address {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  label       String?  @db.VarChar(50)
+  addressLine String   @map("address_line")
+  province    String?  @db.VarChar(50)
+  district    String?  @db.VarChar(50)
+  ward        String?  @db.VarChar(50)
+  latitude    Decimal? @db.Decimal(10, 7)
+  longitude   Decimal? @db.Decimal(10, 7)
+  isDefault   Boolean  @default(false) @map("is_default")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// --- Phase 2: Bookings ---
+
+enum BookingStatus {
+  pending
+  confirmed
+  arriving
+  sampling
+  completed
+  cancelled
+}
+
+model Booking {
+  id                 String        @id @default(uuid()) @db.Uuid
+  userId             String        @map("user_id") @db.Uuid
+  familyMemberId     String?       @map("family_member_id") @db.Uuid
+  packageId          String        @map("package_id") @db.Uuid
+  technicianId       String?       @map("technician_id") @db.Uuid
+  addressId          String?       @map("address_id") @db.Uuid
+  addressSnapshot    Json          @map("address_snapshot")
+  scheduledDate      DateTime      @map("scheduled_date") @db.Date
+  timeSlot           String        @map("time_slot") @db.VarChar(20)
+  status             BookingStatus @default(pending)
+  noteForTechnician  String?       @map("note_for_technician")
+  totalPrice         Decimal       @map("total_price") @db.Decimal(12, 0)
+  cancelledAt        DateTime?     @map("cancelled_at") @db.Timestamptz()
+  cancelReason       String?       @map("cancel_reason")
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user           User            @relation("UserBookings", fields: [userId], references: [id])
+  technician     User?           @relation("TechnicianBookings", fields: [technicianId], references: [id])
+  familyMember   FamilyMember?   @relation(fields: [familyMemberId], references: [id])
+  package        ServicePackage  @relation(fields: [packageId], references: [id])
+  address        Address?        @relation(fields: [addressId], references: [id])
+  statusLogs     BookingStatusLog[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([technicianId, scheduledDate])
+  @@index([status, scheduledDate])
+  @@map("bookings")
+}
+
+model BookingStatusLog {
+  id        String   @default(uuid()) @db.Uuid
+  bookingId String   @map("booking_id") @db.Uuid
+  status    BookingStatus
+  changedBy String?  @map("changed_by") @db.Uuid
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+
+  @@id([id, createdAt])
+  @@index([bookingId])
+  @@map("booking_status_logs")
 }

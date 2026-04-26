@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:cheks_ui/cheks_ui.dart';
 
 class ShortcutGrid extends StatelessWidget {
@@ -7,10 +8,10 @@ class ShortcutGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shortcuts = [
-      _Shortcut(Icons.science_outlined, 'Đặt lịch\nxét nghiệm', () {}),
-      _Shortcut(Icons.description_outlined, 'Kết quả\nxét nghiệm', () {}),
-      _Shortcut(Icons.add_chart, 'Thêm\nchỉ số', () {}),
-      _Shortcut(Icons.family_restroom, 'Hồ sơ\ngia đình', () {}),
+      _Shortcut(Icons.science_outlined, 'Đặt lịch\nxét nghiệm', () => context.push('/packages')),
+      _Shortcut(Icons.description_outlined, 'Lịch hẹn\ncủa tôi', () => context.push('/bookings')),
+      _Shortcut(Icons.add_chart, 'Thêm\nchỉ số', () => context.push('/add-metric')),
+      _Shortcut(Icons.family_restroom, 'Hồ sơ\ngia đình', () => context.push('/family')),
     ];
 
     return GridView.builder(

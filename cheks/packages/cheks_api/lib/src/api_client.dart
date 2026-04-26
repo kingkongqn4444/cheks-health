@@ -109,4 +109,86 @@ class ApiClient {
     });
     return response.data as Map<String, dynamic>;
   }
+
+  // --- Family Members ---
+
+  Future<List<FamilyMemberModel>> getFamilyMembers() async {
+    final response = await _dio.get('/family-members');
+    return (response.data as List).map((e) => FamilyMemberModel.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<FamilyMemberModel> createFamilyMember(Map<String, dynamic> data) async {
+    final response = await _dio.post('/family-members', data: data);
+    return FamilyMemberModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<FamilyMemberModel> updateFamilyMember(String id, Map<String, dynamic> data) async {
+    final response = await _dio.patch('/family-members/$id', data: data);
+    return FamilyMemberModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<void> deleteFamilyMember(String id) async {
+    await _dio.delete('/family-members/$id');
+  }
+
+  // --- Service Packages ---
+
+  Future<List<ServicePackageModel>> getServicePackages() async {
+    final response = await _dio.get('/service-packages');
+    return (response.data as List).map((e) => ServicePackageModel.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<ServicePackageModel> getServicePackage(String id) async {
+    final response = await _dio.get('/service-packages/$id');
+    return ServicePackageModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  // --- Addresses ---
+
+  Future<List<Map<String, dynamic>>> getAddresses() async {
+    final response = await _dio.get('/addresses');
+    return (response.data as List).cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> createAddress(Map<String, dynamic> data) async {
+    final response = await _dio.post('/addresses', data: data);
+    return response.data as Map<String, dynamic>;
+  }
+
+  // --- Bookings ---
+
+  Future<BookingModel> createBooking(Map<String, dynamic> data) async {
+    final response = await _dio.post('/bookings', data: data);
+    return BookingModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<Map<String, dynamic>> getBookings({int page = 1, int limit = 10}) async {
+    final response = await _dio.get('/bookings', queryParameters: {'page': page, 'limit': limit});
+    return response.data as Map<String, dynamic>;
+  }
+
+  Future<BookingModel> getBooking(String id) async {
+    final response = await _dio.get('/bookings/$id');
+    return BookingModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<List<String>> getAvailableSlots(String date) async {
+    final response = await _dio.get('/bookings/available-slots', queryParameters: {'date': date});
+    return (response.data as List).cast<String>();
+  }
+
+  Future<void> cancelBooking(String id, {String? reason}) async {
+    await _dio.patch('/bookings/$id/cancel', data: {'reason': reason});
+  }
+
+  // --- Technician ---
+
+  Future<List<BookingModel>> getTechnicianBookings(String date) async {
+    final response = await _dio.get('/technician/bookings', queryParameters: {'date': date});
+    return (response.data as List).map((e) => BookingModel.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<void> updateBookingStatus(String bookingId, String status, {String? note}) async {
+    await _dio.patch('/technician/bookings/$bookingId/status', data: {'status': status, if (note != null) 'note': note});
+  }
 }

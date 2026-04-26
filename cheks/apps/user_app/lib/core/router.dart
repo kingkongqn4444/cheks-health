@@ -8,6 +8,9 @@ import '../features/auth/screens/otp_verify_screen.dart';
 import '../features/auth/screens/profile_setup_screen.dart';
 import '../features/dashboard/screens/dashboard_screen.dart';
 import '../features/health/screens/add_metric_screen.dart';
+import '../features/family/screens/family_list_screen.dart';
+import '../features/booking/screens/package_list_screen.dart';
+import '../features/booking/screens/booking_list_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Use listenable to trigger redirects without rebuilding the entire router
@@ -63,6 +66,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/add-metric',
         builder: (_, __) => const AddMetricScreen(),
+      ),
+      GoRoute(
+        path: '/family',
+        builder: (_, __) => const FamilyListScreen(),
+      ),
+      GoRoute(
+        path: '/packages',
+        builder: (_, __) => const PackageListScreen(),
+      ),
+      GoRoute(
+        path: '/bookings',
+        builder: (_, __) => const BookingListScreen(),
       ),
     ],
   );
