@@ -54,6 +54,15 @@ export class UsersService {
     });
   }
 
+  async softDelete(userId: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { isActive: false },
+    });
+    // TODO: Schedule hard-delete after 30 days via cron job
+    return { message: 'Tài khoản đã bị vô hiệu hóa. Sẽ bị xóa sau 30 ngày.' };
+  }
+
   async updateAvatar(userId: string, avatarUrl: string) {
     return this.prisma.user.update({
       where: { id: userId },

@@ -235,4 +235,10 @@ class ApiClient {
   Future<void> createRating({required String bookingId, required int score, String? comment}) async {
     await _dio.post('/ratings', data: {'bookingId': bookingId, 'score': score, if (comment != null) 'comment': comment});
   }
+
+  // --- Account ---
+
+  Future<void> deleteAccount() async {
+    await _dio.delete('/users/me');
+  }
 }
