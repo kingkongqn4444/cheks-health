@@ -206,6 +206,7 @@ model Booking {
   package        ServicePackage  @relation(fields: [packageId], references: [id])
   address        Address?        @relation(fields: [addressId], references: [id])
   statusLogs     BookingStatusLog[]
+  payments       Payment[]
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([technicianId, scheduledDate])
@@ -226,4 +227,78 @@ model BookingStatusLog {
   @@id([id, createdAt])
   @@index([bookingId])
   @@map("booking_status_logs")
+}
+
+// --- Phase 3: Payments ---
+
+enum PaymentMethod {
+  vietqr
+  momo
+  cod
+}
+
+enum PaymentStatus {
+  pending
+  processing
+  completed
+  failed
+  refunded
+}
+
+model Payment {
+  id              String        @id @default(uuid()) @db.Uuid
+  bookingId       String        @map("booking_id") @db.Uuid
+  method          PaymentMethod
+  amount          Decimal       @db.Decimal(12, 0)
+  status          PaymentStatus @default(pending)
+  transactionRef  String?       @unique @map("transaction_ref") @db.VarChar(100)
+  providerData    Json?         @map("provider_data")
+  paidAt          DateTime?     @map("paid_at") @db.Timestamptz()
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+
+  @@index([bookingId])
+  @@map("payments")
+}
+
+// --- Phase 3: Devices (FCM tokens) ---
+
+model Device {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  fcmToken  String   @unique @map("fcm_token")
+  platform  String?  @db.VarChar(10)
+  isActive  Boolean  @default(true) @map("is_active")
+  lastUsedAt DateTime @default(now()) @map("last_used_at") @db.Timestamptz()
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@index([userId])
+  @@map("devices")
+}
+
+// --- Phase 3: Notifications ---
+
+enum NotificationType {
+  booking_status
+  health_alert
+  reminder
+  result_ready
+  system
+}
+
+model Notification {
+  id        String           @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  type      NotificationType
+  titleVi   String           @map("title_vi")
+  bodyVi    String           @map("body_vi")
+  data      Json?
+  isRead    Boolean          @default(false) @map("is_read")
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@id([id, createdAt])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("notifications")
 }

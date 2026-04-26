@@ -11,6 +11,8 @@ import { FamilyModule } from './modules/family/family.module';
 import { ServicePackagesModule } from './modules/service-packages/service-packages.module';
 import { AddressesModule } from './modules/addresses/addresses.module';
 import { BookingModule } from './modules/booking/booking.module';
+import { PaymentModule } from './modules/payment/payment.module';
+import { NotificationModule } from './modules/notification/notification.module';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { BookingModule } from './modules/booking/booking.module';
     ServicePackagesModule,
     AddressesModule,
     BookingModule,
+    PaymentModule,
+    NotificationModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

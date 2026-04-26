@@ -191,4 +191,30 @@ class ApiClient {
   Future<void> updateBookingStatus(String bookingId, String status, {String? note}) async {
     await _dio.patch('/technician/bookings/$bookingId/status', data: {'status': status, if (note != null) 'note': note});
   }
+
+  // --- Payments ---
+
+  Future<Map<String, dynamic>> createPayment(String method, String bookingId) async {
+    final response = await _dio.post('/payments/$method', data: {'bookingId': bookingId});
+    return response.data as Map<String, dynamic>;
+  }
+
+  // --- Notifications ---
+
+  Future<Map<String, dynamic>> getNotifications({int page = 1, int limit = 20}) async {
+    final response = await _dio.get('/notifications', queryParameters: {'page': page, 'limit': limit});
+    return response.data as Map<String, dynamic>;
+  }
+
+  Future<void> markNotificationRead(String id) async {
+    await _dio.patch('/notifications/$id/read');
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    await _dio.patch('/notifications/read-all');
+  }
+
+  Future<void> registerDevice(String fcmToken, {String? platform}) async {
+    await _dio.post('/notifications/devices', data: {'fcmToken': fcmToken, if (platform != null) 'platform': platform});
+  }
 }
