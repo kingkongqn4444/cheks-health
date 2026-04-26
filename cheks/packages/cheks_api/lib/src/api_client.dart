@@ -217,4 +217,22 @@ class ApiClient {
   Future<void> registerDevice(String fcmToken, {String? platform}) async {
     await _dio.post('/notifications/devices', data: {'fcmToken': fcmToken, if (platform != null) 'platform': platform});
   }
+
+  // --- Lab Results ---
+
+  Future<Map<String, dynamic>> getLabResults({int page = 1, int limit = 10}) async {
+    final response = await _dio.get('/lab-results/me', queryParameters: {'page': page, 'limit': limit});
+    return response.data as Map<String, dynamic>;
+  }
+
+  Future<List<Map<String, dynamic>>> getLabResultsByBooking(String bookingId) async {
+    final response = await _dio.get('/lab-results/booking/$bookingId');
+    return (response.data as List).cast<Map<String, dynamic>>();
+  }
+
+  // --- Ratings ---
+
+  Future<void> createRating({required String bookingId, required int score, String? comment}) async {
+    await _dio.post('/ratings', data: {'bookingId': bookingId, 'score': score, if (comment != null) 'comment': comment});
+  }
 }

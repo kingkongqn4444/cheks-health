@@ -13,6 +13,9 @@ import { AddressesModule } from './modules/addresses/addresses.module';
 import { BookingModule } from './modules/booking/booking.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { NotificationModule } from './modules/notification/notification.module';
+import { LabResultsModule } from './modules/lab-results/lab-results.module';
+import { RatingModule } from './modules/rating/rating.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -32,6 +35,9 @@ import { NotificationModule } from './modules/notification/notification.module';
     BookingModule,
     PaymentModule,
     NotificationModule,
+    LabResultsModule,
+    RatingModule,
+    AdminModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

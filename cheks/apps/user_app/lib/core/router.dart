@@ -13,6 +13,8 @@ import '../features/booking/screens/package_list_screen.dart';
 import '../features/booking/screens/booking_list_screen.dart';
 import '../features/payment/screens/payment_screen.dart';
 import '../features/notifications/screens/notification_list_screen.dart';
+import '../features/lab-results/screens/lab_results_screen.dart';
+import '../features/rating/screens/rating_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Use listenable to trigger redirects without rebuilding the entire router
@@ -94,6 +96,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notifications',
         builder: (_, __) => const NotificationListScreen(),
+      ),
+      GoRoute(
+        path: '/lab-results',
+        builder: (_, __) => const LabResultsScreen(),
+      ),
+      GoRoute(
+        path: '/rating',
+        builder: (_, state) => RatingScreen(bookingId: state.extra as String),
       ),
     ],
   );
