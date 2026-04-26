@@ -1,0 +1,13 @@
+name: cheks_ui
+description: Cheks design system - theme, colors, shared widgets
+publish_to: none
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cheks_core:
+    path: ../cheks_core

@@ -1,0 +1,6 @@
+name: cheks_workspace
+description: Cheks Health Ecosystem - Flutter Monorepo
+publish_to: none
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"

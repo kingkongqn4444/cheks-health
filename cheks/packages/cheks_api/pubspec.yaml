@@ -1,0 +1,12 @@
+name: cheks_api
+description: HTTP and WebSocket client for Cheks API
+publish_to: none
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  dio: ^5.7.0
+  flutter_secure_storage: ^9.2.0
+  cheks_core:
+    path: ../cheks_core

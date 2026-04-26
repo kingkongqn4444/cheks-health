@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  patient
+  technician
+  admin
+}
+
+enum Gender {
+  male
+  female
+  other
+}
+
+enum MetricEvaluation {
+  good
+  warning
+  danger
+}
+
+model User {
+  id          String    @id @default(uuid()) @db.Uuid
+  firebaseUid String    @unique @map("firebase_uid") @db.VarChar(128)
+  phone       String    @unique @db.VarChar(15)
+  fullName    String    @map("full_name") @db.VarChar(100)
+  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+  gender      Gender?
+  province    String?   @db.VarChar(50)
+  district    String?   @db.VarChar(50)
+  email       String?   @db.VarChar(255)
+  avatarUrl   String?   @map("avatar_url")
+  role        UserRole  @default(patient)
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  healthMetrics HealthMetric[]
+
+  @@map("users")
+}
+
+model MetricThreshold {
+  id          Int     @id @default(autoincrement())
+  metricType  String  @map("metric_type") @db.VarChar(30)
+  unit        String  @db.VarChar(20)
+  field       String  @default("value") @db.VarChar(30) // for compound metrics like blood_pressure: "systolic", "diastolic"
+  goodMin     Decimal? @map("good_min")
+  goodMax     Decimal? @map("good_max")
+  warningMin  Decimal? @map("warning_min")
+  warningMax  Decimal? @map("warning_max")
+  dangerMin   Decimal? @map("danger_min")
+  dangerMax   Decimal? @map("danger_max")
+  descriptionVi String? @map("description_vi")
+  isActive    Boolean  @default(true) @map("is_active")
+
+  @@unique([metricType, field])
+  @@map("metric_thresholds")
+}
+
+model HealthMetric {
+  id            String           @default(uuid()) @db.Uuid
+  userId        String           @map("user_id") @db.Uuid
+  metricType    String           @map("metric_type") @db.VarChar(30)
+  value         Json             // {"systolic": 120, "diastolic": 80} or {"value": 72}
+  evaluation    MetricEvaluation?
+  note          String?
+  attachmentUrl String?          @map("attachment_url")
+  tags          String[]         @default([])
+  measuredAt    DateTime         @map("measured_at") @db.Timestamptz()
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([id, measuredAt])
+  @@index([userId, metricType, measuredAt(sort: Desc)])
+  @@map("health_metrics")
+}
